@@ -12,6 +12,7 @@ use std::path::Path;
 
 /// Bump whenever the generated overlay changes.
 const VERSION: u32 = 2;
+const AUDIO_LATENCY_MS: u32 = 100;
 const STAMP: &str = "overlay.stamp";
 const IMAGES: &str = "/var/lib/waydroid/images";
 const OVERLAY: &str = "/var/lib/waydroid/overlay_rw";
@@ -123,6 +124,11 @@ fn patch_rc(name: &str, text: &str) -> String {
         }
         out.push('\n');
 
+        if first == "service" && second == "vendor.audio-hal" {
+            // By default PulseAudio gives Android a 1.3 s buffer, which the HAL
+            // fills in bursts faster than apps can decode: gaps and cut sounds.
+            out += &format!("    setenv PULSE_LATENCY_MSEC {AUDIO_LATENCY_MS}\n");
+        }
         let shim = (first == "service")
             && ((name == "logd.rc" && second == "logd")
                 || (name == "init.zygote64_32.rc" && second == "zygote"));
@@ -175,6 +181,12 @@ mod tests {
         assert_eq!(p.matches("LD_PRELOAD").count(), 1);
         assert_eq!(p.matches("    priority 0\n").count(), 2);
         assert!(p.contains("    # critical window"));
+    }
+
+    #[test]
+    fn audio_hal_gets_fixed_latency() {
+        let p = patch_rc("x.rc", "service vendor.audio-hal /vendor/bin/hw/a\n    class hal\n");
+        assert!(p.starts_with("service vendor.audio-hal /vendor/bin/hw/a\n    setenv PULSE_LATENCY_MSEC 100\n    class hal\n"));
     }
 
     #[test]

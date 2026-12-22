@@ -1,6 +1,6 @@
 [package]
 name = "kioskd"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 license = "MIT"
 description = "Supervisor for the Waydroid Kiosk Satellite add-on"

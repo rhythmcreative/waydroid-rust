@@ -1,7 +1,7 @@
 ---
 name: "Waydroid Rust"
 description: "Android kiosk for Home Assistant with screen, touch, sound and microphone"
-version: "1.0.1"
+version: "1.0.2"
 slug: "waydroid_rust"
 url: "https://github.com/rhythmcreative/waydroid-rust/tree/main/waydroid-rust"
 

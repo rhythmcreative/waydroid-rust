@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Fix choppy sound. Android now uses a small, steady audio buffer.
+
 ## 1.0.1
 
 - Fix the screen not starting. Xwayland was missing from the image.
