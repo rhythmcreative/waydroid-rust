@@ -37,3 +37,6 @@ Thumbs.db
 # Waydroid images and local downloads
 *.apk
 /data/
+
+# Rust
+target/

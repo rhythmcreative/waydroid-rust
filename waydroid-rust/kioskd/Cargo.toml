@@ -1,0 +1,20 @@
+[package]
+name = "kioskd"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Supervisor for the Waydroid Kiosk Satellite add-on"
+
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+mdns-sd = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

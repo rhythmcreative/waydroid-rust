@@ -1,13 +1,11 @@
 ---
-name: "Waydroid Kiosk Satellite"
-description: |
-  Start Waydroid (Android container) in kiosk mode on local HAOS display
-  with full microphone, sound, touch, and Kiosk-Satellite integration.
-version: "1.0.43"
-slug: "haoswaydroid"
-url: "https://github.com/rhythmcreative/Kiosk-waydroid/tree/main/haoswaydroid"
+name: "Waydroid Rust"
+description: "Android kiosk for Home Assistant with screen, touch, sound and microphone"
+version: "1.0.0"
+slug: "waydroid_rust"
+url: "https://github.com/rhythmcreative/waydroid-rust/tree/main/waydroid-rust"
 
-image: ghcr.io/rhythmcreative/{arch}-haoswaydroid
+image: ghcr.io/rhythmcreative/{arch}-waydroid-rust
 
 arch:
   - aarch64
@@ -16,6 +14,12 @@ arch:
 startup: application
 host_network: true
 init: false
+# Time to flush Android and unmount before Docker kills the container
+timeout: 30
+backup_exclude:
+  - "waydroid/images/*.img"
+  - "kiosk/*.apk"
+  - "kiosk/*.part"
 ingress: true
 ingress_port: 2324
 homeassistant_api: true
@@ -30,49 +34,6 @@ ulimits:
   nofile:
     soft: 65536
     hard: 65536
-
-devices:
-  - /dev/dri/card0
-  - /dev/dri/card1
-  - /dev/dri/renderD128
-  - /dev/tty
-  - /dev/tty0
-  - /dev/binderfs
-  - /dev/binder
-  - /dev/vndbinder
-  - /dev/hwbinder
-  - /dev/ashmem
-  - /dev/fuse
-  - /dev/snd
-  - /dev/uinput
-  - /dev/input/mice
-  - /dev/input/mouse0
-  - /dev/input/event0
-  - /dev/input/event1
-  - /dev/input/event2
-  - /dev/input/event3
-  - /dev/input/event4
-  - /dev/input/event5
-  - /dev/input/event6
-  - /dev/input/event7
-  - /dev/input/event8
-  - /dev/input/event9
-  - /dev/input/event10
-  - /dev/input/event11
-  - /dev/input/event12
-  - /dev/input/event13
-  - /dev/input/event14
-  - /dev/input/event15
-  - /dev/input/event16
-  - /dev/input/event17
-  - /dev/input/event18
-  - /dev/input/event19
-  - /dev/input/event20
-  - /dev/input/event21
-  - /dev/input/event22
-  - /dev/input/event23
-  - /dev/input/event24
-  - /dev/input/event25
 
 map:
   - addon_config:rw

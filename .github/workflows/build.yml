@@ -5,14 +5,14 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/build.yml'
-      - 'haoswaydroid/**'
+      - 'waydroid-rust/**'
   workflow_dispatch:
 
 env:
   ARCHITECTURES: '["amd64", "aarch64"]'
-  IMAGE_NAME: haoswaydroid
+  IMAGE_NAME: waydroid-rust
   BUILDER_VERSION: 2026.03.2
-  CONTEXT: ./haoswaydroid
+  CONTEXT: ./waydroid-rust
 
 permissions:
   contents: read
@@ -34,9 +34,20 @@ jobs:
           architectures: ${{ env.ARCHITECTURES }}
           image-name: ${{ env.IMAGE_NAME }}
 
+  test:
+    name: Test kioskd
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4.2.2
+
+      - name: Run tests
+        working-directory: waydroid-rust/kioskd
+        run: cargo test --locked
+
   build:
     name: Build ${{ matrix.arch }} image
-    needs: init
+    needs: [ init, test ]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -52,7 +63,7 @@ jobs:
       - name: Get add-on version from config.yaml
         id: version
         run: |
-          echo "version=$(sed -n 's/^version: *"\(.*\)"/\1/p' haoswaydroid/config.yaml)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -n 's/^version: *"\(.*\)"/\1/p' waydroid-rust/config.yaml)" >> "$GITHUB_OUTPUT"
 
       - name: Build and push ${{ matrix.arch }} image
         uses: home-assistant/builder/actions/build-image@2026.03.2
@@ -81,7 +92,7 @@ jobs:
       - name: Get add-on version from config.yaml
         id: version
         run: |
-          echo "version=$(sed -n 's/^version: *"\(.*\)"/\1/p' haoswaydroid/config.yaml)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -n 's/^version: *"\(.*\)"/\1/p' waydroid-rust/config.yaml)" >> "$GITHUB_OUTPUT"
 
       - name: Publish multi-arch manifest
         uses: home-assistant/builder/actions/publish-multi-arch-manifest@2026.03.2
