@@ -30,7 +30,7 @@ RUN echo "deb http://deb.debian.org/debian bookworm-backports main" > /etc/apt/s
     && curl -fsSL https://repo.waydro.id/waydroid.gpg -o /usr/share/keyrings/waydroid.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/waydroid.gpg] https://repo.waydro.id/ bookworm main" > /etc/apt/sources.list.d/waydroid.list \
     && apt-get update && apt-get install -y --no-install-recommends \
-        cage seatd libinput10 grim \
+        cage xwayland seatd libinput10 grim \
         waydroid lxc dnsmasq iptables nftables iproute2 kmod procps \
         dbus pulseaudio-utils alsa-utils \
     && apt-get install -y -t bookworm-backports --no-install-recommends \

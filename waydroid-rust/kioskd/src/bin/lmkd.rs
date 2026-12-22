@@ -48,6 +48,11 @@ fn listen_socket() -> RawFd {
 }
 
 fn main() {
+    // init runs `lmkd --reinit` after boot; a second instance would replace
+    // the socket of the running one.
+    if std::env::args().len() > 1 {
+        return;
+    }
     let listener = listen_socket();
     if unsafe { libc::listen(listener, 16) } < 0 {
         eprintln!("lmkd: listen failed: {}", std::io::Error::last_os_error());

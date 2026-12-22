@@ -21,6 +21,11 @@ pub fn run() -> i32 {
     proc::install_signal_handlers();
     info!("Waydroid Rust {}", env!("CARGO_PKG_VERSION"));
     let o = Arc::new(Options::load());
+    if protected() {
+        warn!("Protection mode is on, so the add-on cannot use the screen or run Android.");
+        warn!("Turn it off in the Info tab of the add-on and start it again.");
+        return 1;
+    }
     if let Err(e) = prepare_once() {
         warn!("{e:#}");
         return 1;
@@ -64,6 +69,12 @@ pub fn run() -> i32 {
     firewall::remove();
     info!("Stopped");
     code
+}
+
+/// With Protection mode on, Docker denies the devices we need. Opening the loop
+/// control node tells the cases apart before anything is downloaded.
+fn protected() -> bool {
+    fs::File::open("/dev/loop-control").is_err_and(|e| e.raw_os_error() == Some(libc::EPERM))
 }
 
 /// The app's own ports are tried as well, whatever the host port is.
@@ -195,7 +206,10 @@ impl Stack {
 
     /// Everything after boot. Returns only on failure or shutdown.
     fn supervise(&mut self, o: &Arc<Options>) -> Result<()> {
-        android::configure_network()?;
+        // eth0 may get its address a moment after boot; never wait for it here.
+        std::thread::spawn(|| {
+            proc::wait_for(secs(30), millis(500), || android::configure_network().is_ok());
+        });
         audio::link_android_socket();
         let mut pulse = audio::socket_id();
         android::configure_system();
@@ -213,6 +227,7 @@ impl Stack {
         let opts = o.clone();
         let background = std::thread::spawn(move || post_boot(&opts, present));
 
+        let mut offline = 0;
         let mut missing = 0;
         let mut no_answer = 0;
         while proc::sleep(secs(5)) {
@@ -246,8 +261,14 @@ impl Stack {
                     }
                 }
             }
-            if let Err(e) = android::configure_network() {
-                warn!("network check: {e:#}");
+            match android::configure_network() {
+                Ok(()) => offline = 0,
+                Err(e) => {
+                    offline += 1;
+                    if offline == 12 {
+                        warn!("Android has had no network for a minute: {e:#}");
+                    }
+                }
             }
         }
         Ok(())

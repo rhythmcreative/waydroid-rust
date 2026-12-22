@@ -11,7 +11,7 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::Path;
 
 /// Bump whenever the generated overlay changes.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 const STAMP: &str = "overlay.stamp";
 const IMAGES: &str = "/var/lib/waydroid/images";
 const OVERLAY: &str = "/var/lib/waydroid/overlay_rw";
@@ -113,6 +113,9 @@ fn patch_rc(name: &str, text: &str) -> String {
         if is_option && (UNSUPPORTED.contains(&first) || (first == "rlimit" && second == "rtprio")) {
             out += "    # ";
             out += line.trim_start();
+        } else if name == "lmkd.rc" && is_option && first == "user" {
+            // Without its capabilities only root may change OOM priorities.
+            out += "    user root";
         } else if zygote && first == "priority" {
             out += "    priority 0";
         } else {
@@ -172,6 +175,13 @@ mod tests {
         assert_eq!(p.matches("LD_PRELOAD").count(), 1);
         assert_eq!(p.matches("    priority 0\n").count(), 2);
         assert!(p.contains("    # critical window"));
+    }
+
+    #[test]
+    fn lmkd_runs_as_root() {
+        let p = patch_rc("lmkd.rc", "service lmkd /system/bin/lmkd\n    user lmkd\n    group lmkd system\n");
+        assert!(p.contains("    user root\n    group lmkd system\n"));
+        assert!(patch_rc("logd.rc", "    user logd\n").contains("user logd"));
     }
 
     #[test]

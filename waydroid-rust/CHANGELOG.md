@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Fix the screen not starting. Xwayland was missing from the image.
+- Fix Android restarting over and over when its network was slow to start.
+- Fix memory priorities, so background apps are closed before the kiosk.
+- Say clearly in the log when Protection mode is still on.
+
 ## 1.0.0
 
 First release under the new name. The add-on was rewritten in Rust.

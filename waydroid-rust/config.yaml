@@ -1,7 +1,7 @@
 ---
 name: "Waydroid Rust"
 description: "Android kiosk for Home Assistant with screen, touch, sound and microphone"
-version: "1.0.0"
+version: "1.0.1"
 slug: "waydroid_rust"
 url: "https://github.com/rhythmcreative/waydroid-rust/tree/main/waydroid-rust"
 
@@ -25,7 +25,6 @@ ingress_port: 2324
 homeassistant_api: true
 auth_api: true
 audio: true
-usb: true
 udev: true
 full_access: true
 apparmor: false
@@ -34,11 +33,6 @@ ulimits:
   nofile:
     soft: 65536
     hard: 65536
-
-map:
-  - addon_config:rw
-  - media:rw
-  - share:rw
 
 privileged:
   - SYS_ADMIN
